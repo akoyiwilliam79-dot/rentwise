@@ -22,7 +22,8 @@ private val DarkNavy = Color(0xFF142B4A)
 
 @Composable
 fun ProfileScreen(
-    onLogout: () -> Unit = {}
+    onLogout: () -> Unit = {},
+    onTabSelected: (String) -> Unit = {}
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
 
@@ -32,7 +33,9 @@ fun ProfileScreen(
     RentWiseScaffold(
         title = "My Profile",
         selectedTab = "Profile",
-        onTabSelected = { }
+        onTabSelected = { tab ->
+            onTabSelected(tab)
+        }
     ) { padding ->
 
         Column(

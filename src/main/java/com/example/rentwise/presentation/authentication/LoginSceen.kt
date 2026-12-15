@@ -19,6 +19,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.rentwise.data.auth.AuthRepository
+import kotlinx.coroutines.launch
 
 private val PrimaryBlue = Color(0xFF2563EB)
 private val DarkNavy = Color(0xFF142B4A)
@@ -35,6 +37,11 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
+    var isLoading by remember { mutableStateOf(false) }
+    var authMessage by remember { mutableStateOf("") }
+    var isError by remember { mutableStateOf(false) }
+
+    val scope = rememberCoroutineScope()
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -224,9 +231,61 @@ fun LoginScreen(
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
-
+                   // Sign In Button
                     Button(
-                        onClick = onLoginClick,
+                        onClick = {
+                            if (email.isBlank() || password.isBlank()) {
+                                authMessage = "Please enter your email and password."
+                                isError = true
+                            } else {
+                                scope.launch {
+                                    isLoading = true
+                                    authMessage = ""
+
+                                    try {
+                                        val result = AuthRepository.loginUser(
+                                            email = email.trim(),
+                                            password = password
+                                        )
+
+                                        if (result.isSuccess) {
+                                            isError = false
+                                            authMessage = ""
+                                            onLoginClick()
+                                        } else {
+                                            isError = true
+
+                                            val errorMessage = result.exceptionOrNull()
+                                                ?.message?.lowercase() ?: ""
+
+                                            authMessage = when {
+                                                errorMessage.contains("invalid login credentials") ->
+                                                    "Incorrect email or password. Please check your details."
+
+                                                errorMessage.contains("email not confirmed") ->
+                                                    "Please verify your email address before logging in."
+
+                                                errorMessage.contains("over_request_rate_limit") ||
+                                                        errorMessage.contains("rate limit") ->
+                                                    "Too many login attempts. Please wait a moment and try again."
+
+                                                errorMessage.contains("network") ->
+                                                    "Connection problem. Please check your internet connection."
+
+                                                else ->
+                                                    "We couldn't log you in. Please try again."
+                                            }
+                                        }
+                                    } catch (e: Exception) {
+                                        isError = true
+                                        authMessage = "Something went wrong. Please try again."
+                                    } finally {
+                                        isLoading = false
+                                    }
+                                }
+                            }
+                        },
+                        enabled = !isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(56.dp),
@@ -236,7 +295,7 @@ fun LoginScreen(
                         )
                     ) {
                         Text(
-                            text = "Sign In",
+                            text = if (isLoading) "Signing In..." else "Sign In",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -249,6 +308,50 @@ fun LoginScreen(
                         )
                     }
 
+                    // Login Feedback
+                    if (authMessage.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isError)
+                                Color(0xFFFFF1F2)
+                            else
+                                Color(0xFFECFDF5)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = if (isError)
+                                        Icons.Default.ErrorOutline
+                                    else
+                                        Icons.Default.CheckCircle,
+                                    contentDescription = null,
+                                    tint = if (isError)
+                                        Color(0xFFDC2626)
+                                    else
+                                        Color(0xFF16A34A)
+                                )
+
+                                Spacer(modifier = Modifier.width(10.dp))
+
+                                Text(
+                                    text = authMessage,
+                                    color = if (isError)
+                                        Color(0xFFB91C1C)
+                                    else
+                                        Color(0xFF15803D),
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }
+                    }
+
+                    // Divider
                     Spacer(modifier = Modifier.height(25.dp))
 
                     HorizontalDivider(
@@ -257,14 +360,14 @@ fun LoginScreen(
 
                     Spacer(modifier = Modifier.height(20.dp))
 
+                    // Create Account Navigation
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-
                         Text(
-                            "New to RentWise?",
+                            text = "New to RentWise?",
                             color = Color.Gray,
                             fontSize = 13.sp
                         )
@@ -273,7 +376,7 @@ fun LoginScreen(
                             onClick = onRegisterClick
                         ) {
                             Text(
-                                "Create Account",
+                                text = "Create Account",
                                 color = PrimaryBlue,
                                 fontWeight = FontWeight.Bold
                             )
@@ -281,16 +384,6 @@ fun LoginScreen(
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(30.dp))
-
-            Text(
-                text = "Your space. Your comfort. Your choice.",
-                color = Color.White.copy(alpha = 0.9f),
-                fontSize = 12.sp
-            )
-
-            Spacer(modifier = Modifier.height(25.dp))
         }
     }
 }

@@ -37,8 +37,9 @@ private data class ChatMessage(
 )
 
 @Composable
-fun MessagesScreen() {
-
+fun MessagesScreen(
+    onTabSelected: (String) -> Unit = {}
+) {
 
     var selectedConversation by remember {
         mutableStateOf<Conversation?>(null)
@@ -138,9 +139,8 @@ fun MessagesScreen() {
         title = if (selectedConversation == null) "Messages" else "Conversation",
         selectedTab = "Messages",
         onTabSelected = { tab ->
-            if (tab != "Messages") {
-                selectedConversation = null
-            }
+            selectedConversation = null
+            onTabSelected(tab)
         }
     ) { padding ->
 

@@ -1,5 +1,8 @@
 package com.example.rentwise
 
+import androidx.compose.runtime.LaunchedEffect
+import android.util.Log
+import com.example.rentwise.data.remote.SupabaseConnectionTest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -24,6 +27,15 @@ class MainActivity : ComponentActivity() {
 
                 var currentScreen by remember {
                     mutableStateOf("welcome")
+                }
+                LaunchedEffect(Unit) {
+                    val connected = SupabaseConnectionTest.testConnection()
+
+                    if (connected) {
+                        Log.d("RENTWISE_SUPABASE", "RentWise connected to Supabase!")
+                    } else {
+                        Log.e("RENTWISE_SUPABASE", "RentWise could not connect to Supabase!")
+                    }
                 }
 
                 // Handle Android back button

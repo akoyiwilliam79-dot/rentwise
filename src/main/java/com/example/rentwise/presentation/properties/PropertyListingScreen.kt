@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apartment
@@ -18,6 +19,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,8 +28,10 @@ import com.example.rentwise.domain.model.Property
 import com.example.rentwise.ui.components.RentWiseScaffold
 
 private val PrimaryBlue = Color(0xFF2563EB)
-private val DarkNavy = Color(0xFF142B4A)
-private val LightBlue = Color(0xFFEAF2FF)
+private val DarkNavy = Color(0xFF172B4D)
+private val BackgroundColor = Color(0xFFF5F7FC)
+private val LightBlue = Color(0xFFE8F0FF)
+private val MutedText = Color(0xFF7B8798)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,7 +39,6 @@ fun PropertyListingsScreen(
     onPropertyClick: (Property) -> Unit = {},
     onSavedPropertiesClick: () -> Unit = {},
     onTabSelected: (String) -> Unit = {}
-
 ) {
 
     var searchQuery by remember { mutableStateOf("") }
@@ -59,50 +62,51 @@ fun PropertyListingsScreen(
         "House"
     )
 
-    val properties = listOf(
+    val properties = remember {
+        listOf(
+            Property(
+                id = "1",
+                landlordId = "L001",
+                title = "Modern Bedsitter",
+                description = "A comfortable bedsitter with water and electricity.",
+                propertyType = "Bedsitter",
+                county = "Nakuru",
+                town = "Njoro",
+                location = "Near Egerton University",
+                rentAmount = 5000.0,
+                bedrooms = 1,
+                bathrooms = 1
+            ),
 
-        Property(
-            id = "1",
-            landlordId = "L001",
-            title = "Modern Bedsitter",
-            description = "A comfortable bedsitter with water and electricity.",
-            propertyType = "Bedsitter",
-            county = "Nakuru",
-            town = "Njoro",
-            location = "Near Egerton University",
-            rentAmount = 5000.0,
-            bedrooms = 1,
-            bathrooms = 1
-        ),
+            Property(
+                id = "2",
+                landlordId = "L002",
+                title = "Spacious One Bedroom",
+                description = "Secure apartment with ample parking and reliable water.",
+                propertyType = "Apartment",
+                county = "Nakuru",
+                town = "Njoro",
+                location = "Njoro Town",
+                rentAmount = 8500.0,
+                bedrooms = 1,
+                bathrooms = 1
+            ),
 
-        Property(
-            id = "2",
-            landlordId = "L002",
-            title = "Spacious One Bedroom",
-            description = "Secure apartment with ample parking and reliable water.",
-            propertyType = "Apartment",
-            county = "Nakuru",
-            town = "Njoro",
-            location = "Njoro Town",
-            rentAmount = 8500.0,
-            bedrooms = 1,
-            bathrooms = 1
-        ),
-
-        Property(
-            id = "3",
-            landlordId = "L003",
-            title = "Two Bedroom House",
-            description = "Ideal for a small family in a quiet neighbourhood.",
-            propertyType = "House",
-            county = "Nakuru",
-            town = "Nakuru",
-            location = "Nakuru CBD",
-            rentAmount = 15000.0,
-            bedrooms = 2,
-            bathrooms = 1
+            Property(
+                id = "3",
+                landlordId = "L003",
+                title = "Two Bedroom House",
+                description = "Ideal for a small family in a quiet neighbourhood.",
+                propertyType = "House",
+                county = "Nakuru",
+                town = "Nakuru",
+                location = "Nakuru CBD",
+                rentAmount = 15000.0,
+                bedrooms = 2,
+                bathrooms = 1
+            )
         )
-    )
+    }
 
     val filteredProperties = properties.filter { property ->
 
@@ -130,19 +134,19 @@ fun PropertyListingsScreen(
                         property.bedrooms == selectedBedrooms.toIntOrNull()
                     }
 
-        matchesSearch && matchesCategory &&
-                matchesMin && matchesMax && matchesBedrooms
+        matchesSearch &&
+                matchesCategory &&
+                matchesMin &&
+                matchesMax &&
+                matchesBedrooms
     }
 
     RentWiseScaffold(
         title = "RentWise",
         selectedTab = "Home",
         onTabSelected = { tab ->
-
-            // Notify MainActivity about the selected tab
             onTabSelected(tab)
 
-            // Preserve the existing Saved callback
             if (tab == "Saved") {
                 onSavedPropertiesClick()
             }
@@ -152,40 +156,84 @@ fun PropertyListingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.White)
+                .background(BackgroundColor)
                 .padding(paddingValues)
         ) {
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    start = 18.dp,
-                    end = 18.dp,
-                    top = 18.dp,
-                    bottom = 25.dp
+                    horizontal = 18.dp,
+                    vertical = 18.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(21.dp)
             ) {
+
+                // Welcome heading
 
                 item {
 
-                    Text(
-                        text = "Find Your Perfect Home",
-                        fontSize = 25.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = DarkNavy
-                    )
+                    Column {
 
-                    Spacer(modifier = Modifier.height(5.dp))
+                        Text(
+                            text = "Welcome to RentWise 👋",
+                            fontSize = 14.sp,
+                            color = MutedText
+                        )
 
-                    Text(
-                        text = "Discover a place you'll love to call home.",
-                        fontSize = 14.sp,
-                        color = Color.Gray
-                    )
+                        Spacer(modifier = Modifier.height(7.dp))
+
+                        Text(
+                            text = "Find Your Perfect Home",
+                            fontSize = 25.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = DarkNavy
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        Text(
+                            text = "Discover a place you'll love to call home.",
+                            fontSize = 14.sp,
+                            color = MutedText
+                        )
+
+                        Spacer(modifier = Modifier.height(13.dp))
+
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = LightBlue
+                        ) {
+
+                            Row(
+                                modifier = Modifier.padding(
+                                    horizontal = 12.dp,
+                                    vertical = 9.dp
+                                ),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+
+                                Icon(
+                                    imageVector = Icons.Default.LocationOn,
+                                    contentDescription = null,
+                                    tint = PrimaryBlue,
+                                    modifier = Modifier.size(19.dp)
+                                )
+
+                                Spacer(modifier = Modifier.width(6.dp))
+
+                                Text(
+                                    text = "Exploring Njoro, Nakuru",
+                                    color = DarkNavy,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
                 }
 
-                // Search and filter
+                // Search field
 
                 item {
 
@@ -199,7 +247,10 @@ fun PropertyListingsScreen(
                             onValueChange = { searchQuery = it },
                             modifier = Modifier.weight(1f),
                             placeholder = {
-                                Text("Search location or property...")
+                                Text(
+                                    "Search homes, locations...",
+                                    fontSize = 13.sp
+                                )
                             },
                             leadingIcon = {
                                 Icon(
@@ -209,34 +260,38 @@ fun PropertyListingsScreen(
                                 )
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(15.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = PrimaryBlue,
-                                unfocusedBorderColor = Color.LightGray,
+                                unfocusedBorderColor = Color(0xFFE0E5ED),
                                 focusedContainerColor = Color.White,
                                 unfocusedContainerColor = Color.White,
-                                focusedTextColor = Color.Black,
-                                unfocusedTextColor = Color.Black,
+                                focusedTextColor = DarkNavy,
+                                unfocusedTextColor = DarkNavy,
                                 cursorColor = PrimaryBlue
                             )
                         )
 
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(9.dp))
 
                         Surface(
                             modifier = Modifier
-                                .size(52.dp)
-                                .clickable { showFilters = true },
-                            shape = RoundedCornerShape(13.dp),
+                                .size(55.dp)
+                                .clickable {
+                                    showFilters = true
+                                },
+                            shape = RoundedCornerShape(15.dp),
                             color = PrimaryBlue
                         ) {
+
                             Box(
                                 contentAlignment = Alignment.Center
                             ) {
+
                                 Text(
                                     text = "☷",
-                                    fontSize = 25.sp,
-                                    color = Color.White
+                                    color = Color.White,
+                                    fontSize = 27.sp
                                 )
                             }
                         }
@@ -247,53 +302,84 @@ fun PropertyListingsScreen(
 
                 item {
 
-                    Text(
-                        text = "Property Categories",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = DarkNavy
-                    )
+                    Column {
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = "Explore Categories",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = DarkNavy
+                        )
 
-                    Row(
-                        modifier = Modifier.horizontalScroll(
-                            rememberScrollState()
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                        categories.forEach { category ->
+                        Row(
+                            modifier = Modifier.horizontalScroll(
+                                rememberScrollState()
+                            ),
+                            horizontalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
 
-                            FilterChip(
-                                selected = selectedCategory == category,
-                                onClick = {
-                                    selectedCategory = category
-                                },
-                                label = {
-                                    Text(category)
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = PrimaryBlue,
-                                    selectedLabelColor = Color.White
+                            categories.forEach { category ->
+
+                                FilterChip(
+                                    selected = selectedCategory == category,
+                                    onClick = {
+                                        selectedCategory = category
+                                    },
+                                    label = {
+                                        Text(
+                                            category,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = PrimaryBlue,
+                                        selectedLabelColor = Color.White,
+                                        containerColor = Color.White,
+                                        labelColor = DarkNavy
+                                    ),
+                                    border = FilterChipDefaults.filterChipBorder(
+                                        enabled = true,
+                                        selected = selectedCategory == category,
+                                        borderColor = Color(0xFFE0E5ED),
+                                        selectedBorderColor = PrimaryBlue
+                                    )
                                 )
-                            )
+                            }
                         }
                     }
                 }
 
-                // Featured property
+                // Featured accommodation
 
                 item {
 
-                    Text(
-                        text = "Featured Accommodation",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = DarkNavy
-                    )
+                    Column {
 
-                    if (properties.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+
+                            Text(
+                                text = "Featured Accommodation",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = DarkNavy
+                            )
+
+                            Text(
+                                text = "Top pick",
+                                color = PrimaryBlue,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(11.dp))
 
                         FeaturedPropertyCard(
                             property = properties.first(),
@@ -324,44 +410,62 @@ fun PropertyListingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
 
-                        Text(
-                            text = "Available Properties",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = DarkNavy
-                        )
+                        Column {
 
-                        Text(
-                            text = "${filteredProperties.size} found",
-                            fontSize = 13.sp,
-                            color = PrimaryBlue,
-                            fontWeight = FontWeight.Medium
-                        )
+                            Text(
+                                text = "Available Properties",
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = DarkNavy
+                            )
+
+                            Text(
+                                text = "Find a space that fits your lifestyle",
+                                fontSize = 12.sp,
+                                color = MutedText
+                            )
+                        }
+
+                        Surface(
+                            color = LightBlue,
+                            shape = RoundedCornerShape(20.dp)
+                        ) {
+
+                            Text(
+                                text = "${filteredProperties.size} found",
+                                modifier = Modifier.padding(
+                                    horizontal = 12.dp,
+                                    vertical = 7.dp
+                                ),
+                                color = PrimaryBlue,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
 
-                // Property cards
+                // Property listings
 
                 if (filteredProperties.isEmpty()) {
 
                     item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 35.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "No properties found.",
-                                color = Color.Gray
-                            )
-                        }
+
+                        EmptyPropertiesState(
+                            onReset = {
+                                searchQuery = ""
+                                selectedCategory = "All"
+                                minRent = ""
+                                maxRent = ""
+                                selectedBedrooms = "Any"
+                            }
+                        )
                     }
 
                 } else {
 
                     items(
-                        filteredProperties,
+                        items = filteredProperties,
                         key = { it.id }
                     ) { property ->
 
@@ -402,18 +506,26 @@ fun PropertyListingsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = 22.dp)
                     .padding(bottom = 30.dp)
             ) {
 
                 Text(
                     text = "Filter Properties",
-                    fontSize = 22.sp,
+                    fontSize = 23.sp,
                     fontWeight = FontWeight.Bold,
                     color = DarkNavy
                 )
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(5.dp))
+
+                Text(
+                    text = "Narrow down your search to find the right home.",
+                    color = MutedText,
+                    fontSize = 13.sp
+                )
+
+                Spacer(modifier = Modifier.height(22.dp))
 
                 Text(
                     text = "Monthly Rent (KSh)",
@@ -421,54 +533,58 @@ fun PropertyListingsScreen(
                     color = DarkNavy
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
 
                     OutlinedTextField(
                         value = minRent,
                         onValueChange = {
-                            if (it.all(Char::isDigit)) minRent = it
+                            if (it.all(Char::isDigit)) {
+                                minRent = it
+                            }
                         },
                         modifier = Modifier.weight(1f),
                         label = { Text("Minimum") },
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            focusedTextColor = Color.Black,
-                            unfocusedTextColor = Color.Black
+                            focusedBorderColor = PrimaryBlue,
+                            focusedTextColor = DarkNavy,
+                            unfocusedTextColor = DarkNavy
                         )
                     )
 
                     OutlinedTextField(
                         value = maxRent,
                         onValueChange = {
-                            if (it.all(Char::isDigit)) maxRent = it
+                            if (it.all(Char::isDigit)) {
+                                maxRent = it
+                            }
                         },
                         modifier = Modifier.weight(1f),
                         label = { Text("Maximum") },
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            focusedTextColor = Color.Black,
-                            unfocusedTextColor = Color.Black
+                            focusedBorderColor = PrimaryBlue,
+                            focusedTextColor = DarkNavy,
+                            unfocusedTextColor = DarkNavy
                         )
                     )
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
                 Text(
-                    text = "Bedrooms",
+                    text = "Number of Bedrooms",
                     fontWeight = FontWeight.SemiBold,
                     color = DarkNavy
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -483,30 +599,45 @@ fun PropertyListingsScreen(
                             },
                             label = {
                                 Text(bedroom)
-                            }
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = PrimaryBlue,
+                                selectedLabelColor = Color.White
+                            )
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(25.dp))
 
                 Button(
                     onClick = {
                         val minimum = minRent.toDoubleOrNull()
                         val maximum = maxRent.toDoubleOrNull()
 
-                        if (minimum == null || maximum == null || minimum <= maximum) {
+                        if (minimum == null ||
+                            maximum == null ||
+                            minimum <= maximum
+                        ) {
                             showFilters = false
                         }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
+                        .height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = PrimaryBlue
+                    )
                 ) {
-                    Text("Apply Filters")
+
+                    Text(
+                        text = "Apply Filters",
+                        fontWeight = FontWeight.Bold
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(9.dp))
 
                 OutlinedButton(
                     onClick = {
@@ -515,14 +646,21 @@ fun PropertyListingsScreen(
                         selectedBedrooms = "Any"
                         selectedCategory = "All"
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(14.dp)
                 ) {
+
                     Text("Reset Filters")
                 }
             }
         }
     }
 }
+
+
+// FEATURED PROPERTY CARD
 
 @Composable
 fun FeaturedPropertyCard(
@@ -536,73 +674,156 @@ fun FeaturedPropertyCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = LightBlue
+            containerColor = Color.White
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 3.dp
         )
     ) {
 
-        Column(
-            modifier = Modifier.padding(15.dp)
-        ) {
+        Column {
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(155.dp)
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                Color(0xFF2563EB),
+                                Color(0xFF78A7FF)
+                            )
+                        ),
+                        RoundedCornerShape(
+                            topStart = 22.dp,
+                            topEnd = 22.dp
+                        )
+                    )
+            ) {
+
+                Icon(
+                    imageVector = Icons.Default.Apartment,
+                    contentDescription = "Featured property",
+                    tint = Color.White.copy(alpha = 0.95f),
+                    modifier = Modifier
+                        .size(85.dp)
+                        .align(Alignment.Center)
+                )
+
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(13.dp),
+                    color = Color.White,
+                    shape = RoundedCornerShape(7.dp)
+                ) {
+
+                    Text(
+                        text = "FEATURED",
+                        modifier = Modifier.padding(
+                            horizontal = 10.dp,
+                            vertical = 6.dp
+                        ),
+                        color = PrimaryBlue,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(11.dp)
+                        .clickable { onSave() },
+                    shape = CircleShape,
+                    color = Color.White
+                ) {
+
+                    Text(
+                        text = if (isSaved) "♥" else "♡",
+                        modifier = Modifier.padding(
+                            horizontal = 10.dp,
+                            vertical = 6.dp
+                        ),
+                        color = Color(0xFFEF4444),
+                        fontSize = 23.sp
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.padding(16.dp)
             ) {
 
                 Text(
-                    text = "RECOMMENDED",
-                    color = PrimaryBlue,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
+                    text = property.title,
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DarkNavy
                 )
 
-                Text(
-                    text = if (isSaved) "♥" else "♡",
-                    modifier = Modifier.clickable { onSave() },
-                    color = Color.Red,
-                    fontSize = 25.sp
-                )
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+
+                    Icon(
+                        imageVector = Icons.Default.LocationOn,
+                        contentDescription = null,
+                        tint = PrimaryBlue,
+                        modifier = Modifier.size(17.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    Text(
+                        text = "${property.location}, ${property.town}",
+                        color = MutedText,
+                        fontSize = 12.sp
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(13.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+
+                    Column {
+
+                        Text(
+                            text = "Monthly rent",
+                            fontSize = 11.sp,
+                            color = MutedText
+                        )
+
+                        Text(
+                            text = "KSh ${property.rentAmount.toInt()}",
+                            fontSize = 20.sp,
+                            color = PrimaryBlue,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+
+                    Text(
+                        text = "View property  →",
+                        color = PrimaryBlue,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Icon(
-                imageVector = Icons.Default.Apartment,
-                contentDescription = "Featured property",
-                tint = PrimaryBlue,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .size(65.dp)
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = property.title,
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Bold,
-                color = DarkNavy
-            )
-
-            Text(
-                text = "${property.location}, ${property.town}",
-                color = Color.DarkGray,
-                fontSize = 13.sp
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "KSh ${property.rentAmount.toInt()} / month",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryBlue
-            )
         }
     }
 }
+
+
+// NORMAL PROPERTY CARD
 
 @Composable
 fun PropertyCard(
@@ -613,27 +834,31 @@ fun PropertyCard(
 ) {
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onViewDetails() },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.White
         ),
         elevation = CardDefaults.cardElevation(
-            defaultElevation = 3.dp
+            defaultElevation = 2.dp
         )
     ) {
 
-        Column(
-            modifier = Modifier.padding(15.dp)
-        ) {
+        Column {
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(145.dp)
+                    .height(155.dp)
                     .background(
-                        LightBlue,
-                        RoundedCornerShape(15.dp)
+                        Brush.linearGradient(
+                            colors = listOf(
+                                Color(0xFFE4EDFF),
+                                Color(0xFFC9DBFF)
+                            )
+                        )
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -642,130 +867,234 @@ fun PropertyCard(
                     imageVector = Icons.Default.Apartment,
                     contentDescription = "Property",
                     tint = PrimaryBlue,
-                    modifier = Modifier.size(65.dp)
+                    modifier = Modifier.size(75.dp)
                 )
 
-                Text(
-                    text = if (isSaved) "♥" else "♡",
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(12.dp),
+                    color = Color.White,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+
+                    Text(
+                        text = property.propertyType,
+                        modifier = Modifier.padding(
+                            horizontal = 10.dp,
+                            vertical = 6.dp
+                        ),
+                        color = DarkNavy,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                Surface(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(10.dp)
+                        .padding(11.dp)
                         .clickable { onSave() },
-                    fontSize = 26.sp,
-                    color = Color.Red
-                )
+                    color = Color.White,
+                    shape = CircleShape
+                ) {
+
+                    Text(
+                        text = if (isSaved) "♥" else "♡",
+                        modifier = Modifier.padding(
+                            horizontal = 10.dp,
+                            vertical = 6.dp
+                        ),
+                        color = Color(0xFFEF4444),
+                        fontSize = 23.sp
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Column(
+                modifier = Modifier.padding(15.dp)
+            ) {
+
+                Text(
+                    text = property.title,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DarkNavy
+                )
+
+                Spacer(modifier = Modifier.height(7.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+
+                    Icon(
+                        imageVector = Icons.Default.LocationOn,
+                        contentDescription = null,
+                        tint = PrimaryBlue,
+                        modifier = Modifier.size(17.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    Text(
+                        text = "${property.location}, ${property.town}",
+                        fontSize = 12.sp,
+                        color = MutedText
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(13.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+
+                    Icon(
+                        imageVector = Icons.Default.Bed,
+                        contentDescription = null,
+                        tint = PrimaryBlue,
+                        modifier = Modifier.size(18.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(5.dp))
+
+                    Text(
+                        text = "${property.bedrooms} Bedroom(s)",
+                        fontSize = 12.sp,
+                        color = DarkNavy
+                    )
+
+                    Spacer(modifier = Modifier.width(17.dp))
+
+                    Icon(
+                        imageVector = Icons.Default.Bathtub,
+                        contentDescription = null,
+                        tint = PrimaryBlue,
+                        modifier = Modifier.size(18.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(5.dp))
+
+                    Text(
+                        text = "${property.bathrooms} Bathroom(s)",
+                        fontSize = 12.sp,
+                        color = DarkNavy
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                HorizontalDivider(
+                    color = Color(0xFFEDF0F5)
+                )
+
+                Spacer(modifier = Modifier.height(13.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+
+                    Column {
+
+                        Text(
+                            text = "Monthly rent",
+                            fontSize = 11.sp,
+                            color = MutedText
+                        )
+
+                        Text(
+                            text = "KSh ${property.rentAmount.toInt()}",
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = PrimaryBlue
+                        )
+                    }
+
+                    Button(
+                        onClick = onViewDetails,
+                        shape = RoundedCornerShape(11.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = PrimaryBlue
+                        )
+                    ) {
+
+                        Text(
+                            text = "View Details",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+// EMPTY SEARCH RESULTS
+
+@Composable
+fun EmptyPropertiesState(
+    onReset: () -> Unit
+) {
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 35.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+        Surface(
+            shape = CircleShape,
+            color = LightBlue,
+            modifier = Modifier.size(85.dp)
+        ) {
+
+            Box(
+                contentAlignment = Alignment.Center
+            ) {
+
+                Icon(
+                    imageVector = Icons.Default.Apartment,
+                    contentDescription = null,
+                    tint = PrimaryBlue,
+                    modifier = Modifier.size(43.dp)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(17.dp))
+
+        Text(
+            text = "No properties found",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = DarkNavy
+        )
+
+        Spacer(modifier = Modifier.height(7.dp))
+
+        Text(
+            text = "Try changing your search or filters.",
+            fontSize = 13.sp,
+            color = MutedText
+        )
+
+        Spacer(modifier = Modifier.height(15.dp))
+
+        OutlinedButton(
+            onClick = onReset,
+            shape = RoundedCornerShape(12.dp)
+        ) {
 
             Text(
-                text = property.title,
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Bold,
-                color = DarkNavy
+                text = "Clear Search & Filters",
+                color = PrimaryBlue
             )
-
-            Spacer(modifier = Modifier.height(7.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Icon(
-                    imageVector = Icons.Default.LocationOn,
-                    contentDescription = null,
-                    tint = PrimaryBlue,
-                    modifier = Modifier.size(18.dp)
-                )
-
-                Spacer(modifier = Modifier.width(4.dp))
-
-                Text(
-                    text = "${property.location}, ${property.town}",
-                    fontSize = 13.sp,
-                    color = Color.Gray
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Icon(
-                    imageVector = Icons.Default.Bed,
-                    contentDescription = null,
-                    tint = PrimaryBlue,
-                    modifier = Modifier.size(19.dp)
-                )
-
-                Spacer(modifier = Modifier.width(5.dp))
-
-                Text(
-                    text = "${property.bedrooms} Bedroom(s)",
-                    fontSize = 13.sp,
-                    color = DarkNavy
-                )
-
-                Spacer(modifier = Modifier.width(18.dp))
-
-                Icon(
-                    imageVector = Icons.Default.Bathtub,
-                    contentDescription = null,
-                    tint = PrimaryBlue,
-                    modifier = Modifier.size(19.dp)
-                )
-
-                Spacer(modifier = Modifier.width(5.dp))
-
-                Text(
-                    text = "${property.bathrooms} Bathroom(s)",
-                    fontSize = 13.sp,
-                    color = DarkNavy
-                )
-            }
-
-            Spacer(modifier = Modifier.height(15.dp))
-
-            HorizontalDivider(
-                color = Color(0xFFEDF0F5)
-            )
-
-            Spacer(modifier = Modifier.height(13.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Column {
-
-                    Text(
-                        text = "Monthly Rent",
-                        fontSize = 12.sp,
-                        color = Color.Gray
-                    )
-
-                    Text(
-                        text = "KSh ${property.rentAmount.toInt()}",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = PrimaryBlue
-                    )
-                }
-
-                Button(
-                    onClick = onViewDetails,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = PrimaryBlue
-                    )
-                ) {
-                    Text("View Details")
-                }
-            }
         }
     }
 }

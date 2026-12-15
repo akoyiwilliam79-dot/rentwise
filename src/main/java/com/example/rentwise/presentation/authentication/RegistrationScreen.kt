@@ -18,7 +18,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+import com.example.rentwise.data.auth.AuthRepository
+import kotlinx.coroutines.launch
 private val RegisterBlue = Color(0xFF2563EB)
 private val RegisterNavy = Color(0xFF142B4A)
 private val RegisterLightBlue = Color(0xFF60A5FA)
@@ -50,6 +51,11 @@ fun RegisterScreen(
     )
 
     val isStudent = accountType == "Student"
+    var isLoading by remember { mutableStateOf(false) }
+    var authMessage by remember { mutableStateOf("") }
+    var isError by remember { mutableStateOf(false) }
+
+    val scope = rememberCoroutineScope()
 
     Box(
         modifier = Modifier
@@ -364,7 +370,89 @@ fun RegisterScreen(
                     // Create Account Button
 
                     Button(
-                        onClick = onRegisterClick,
+                        onClick = {
+                            if (
+                                fullName.isBlank() ||
+                                email.isBlank() ||
+                                phone.isBlank() ||
+                                password.isBlank()
+                            ) {
+                                authMessage = "Please fill in all required fields."
+                                isError = true
+
+                            } else if (!email.contains("@")) {
+                                authMessage = "Please enter a valid email address."
+                                isError = true
+
+                            } else if (password.length < 6) {
+                                authMessage = "Password must contain at least 6 characters."
+                                isError = true
+
+                            } else if (password != confirmPassword) {
+                                authMessage = "Passwords do not match."
+                                isError = true
+
+                            } else if (isStudent && university.isBlank()) {
+                                authMessage = "Please enter your university."
+                                isError = true
+
+                            } else {
+                                scope.launch {
+                                    isLoading = true
+                                    authMessage = ""
+
+                                    try {
+                                        val result = AuthRepository.registerUser(
+                                            fullName = fullName.trim(),
+                                            email = email.trim(),
+                                            phone = phone.trim(),
+                                            password = password,
+                                            accountType = accountType,
+                                            university = university.trim()
+                                        )
+
+                                        if (result.isSuccess) {
+                                            isError = false
+                                            authMessage = "Account created! Please log in."
+                                            onLoginClick()
+
+                                        } else {
+                                            isError = true
+
+                                            val errorMessage = result.exceptionOrNull()
+                                                ?.message?.lowercase() ?: ""
+
+                                            authMessage = when {
+                                                errorMessage.contains("over_email_send_rate_limit") ->
+                                                    "Too many registration attempts. Please wait a little while before trying again."
+
+                                                errorMessage.contains("already registered") ||
+                                                        errorMessage.contains("already exists") ->
+                                                    "This email already has an account. Please log in instead."
+
+                                                errorMessage.contains("invalid email") ->
+                                                    "Please enter a valid email address."
+
+                                                errorMessage.contains("password") ->
+                                                    "Please check your password and try again."
+
+                                                else ->
+                                                    "We couldn't create your account. Please try again."
+                                            }
+                                        }
+
+
+                                    } catch (e: Exception) {
+                                        isError = true
+                                        authMessage = e.message
+                                            ?: "Something went wrong. Please try again."
+                                    } finally {
+                                        isLoading = false
+                                    }
+                                }
+                            }
+                        },
+                        enabled = !isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(55.dp),
@@ -373,9 +461,8 @@ fun RegisterScreen(
                             containerColor = RegisterBlue
                         )
                     ) {
-
                         Text(
-                            text = "Create Account",
+                            text = if (isLoading) "Creating Account..." else "Create Account",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -387,6 +474,51 @@ fun RegisterScreen(
                             contentDescription = null
                         )
                     }
+
+                    // Registration feedback
+
+                    if (authMessage.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isError)
+                                Color(0xFFFFF1F2)
+                            else
+                                Color(0xFFECFDF5)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = if (isError)
+                                        Icons.Default.ErrorOutline
+                                    else
+                                        Icons.Default.CheckCircle,
+                                    contentDescription = null,
+                                    tint = if (isError)
+                                        Color(0xFFDC2626)
+                                    else
+                                        Color(0xFF16A34A)
+                                )
+
+                                Spacer(modifier = Modifier.width(10.dp))
+
+                                Text(
+                                    text = authMessage,
+                                    color = if (isError)
+                                        Color(0xFFB91C1C)
+                                    else
+                                        Color(0xFF15803D),
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }
+                    }
+
 
                     Spacer(modifier = Modifier.height(20.dp))
 
