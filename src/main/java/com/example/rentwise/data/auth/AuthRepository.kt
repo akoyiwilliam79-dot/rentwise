@@ -5,8 +5,8 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import io.github.jan.supabase.auth.auth
 import kotlinx.serialization.json.jsonPrimitive
+
 object AuthRepository {
 
     suspend fun registerUser(
@@ -19,9 +19,10 @@ object AuthRepository {
     ): Result<Unit> {
 
         return try {
-
-            SupabaseClient.client.auth.signUpWith(Email) {
-
+            SupabaseClient.client.auth.signUpWith(
+                Email,
+                redirectUrl = "com.example.rentwise://login-callback"
+            ) {
                 this.email = email
                 this.password = password
 
@@ -36,11 +37,9 @@ object AuthRepository {
             Result.success(Unit)
 
         } catch (e: Exception) {
-
             Result.failure(e)
         }
     }
-
 
     suspend fun loginUser(
         email: String,
@@ -48,10 +47,7 @@ object AuthRepository {
     ): Result<Unit> {
 
         return try {
-
-            SupabaseClient.client.auth.signInWith(
-                io.github.jan.supabase.auth.providers.builtin.Email
-            ) {
+            SupabaseClient.client.auth.signInWith(Email) {
                 this.email = email
                 this.password = password
             }
@@ -59,17 +55,19 @@ object AuthRepository {
             Result.success(Unit)
 
         } catch (e: Exception) {
-
             Result.failure(e)
         }
     }
+
     suspend fun getCurrentAccountType(): String? {
+
         return try {
             SupabaseClient.client.auth.currentUserOrNull()
                 ?.userMetadata
                 ?.get("account_type")
                 ?.jsonPrimitive
                 ?.content
+
         } catch (e: Exception) {
             null
         }

@@ -11,7 +11,10 @@ object SupabaseClient {
         supabaseUrl = "https://hbkxpjbalwsgprhglkjx.supabase.co",
         supabaseKey = "sb_publishable_zUu54_-RW3TFGQViaJnUvQ_74jJzY6L"
     ) {
-        install(Auth)
+        install(Auth) {
+            scheme = "com.example.rentwise"
+            host = "login-callback"
+        }
         install(Postgrest)
         install(Storage)
     }

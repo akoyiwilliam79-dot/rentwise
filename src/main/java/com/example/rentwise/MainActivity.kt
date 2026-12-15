@@ -1,13 +1,13 @@
 package com.example.rentwise
 
-import androidx.compose.runtime.LaunchedEffect
-import android.util.Log
-import com.example.rentwise.data.remote.SupabaseConnectionTest
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.*
+import com.example.rentwise.data.remote.SupabaseClient
+import com.example.rentwise.data.remote.SupabaseConnectionTest
 import com.example.rentwise.presentation.authentication.WelcomeScreen
 import com.example.rentwise.presentation.authentication.RegisterScreen
 import com.example.rentwise.presentation.authentication.LoginScreen
@@ -16,29 +16,46 @@ import com.example.rentwise.presentation.properties.SavedPropertiesScreen
 import com.example.rentwise.presentation.messages.MessagesScreen
 import com.example.rentwise.presentation.profile.ProfileScreen
 import com.example.rentwise.ui.theme.RentWiseTheme
+import io.github.jan.supabase.auth.handleDeeplinks
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Process Supabase email verification links
+        SupabaseClient.client.handleDeeplinks(intent)
+
+        val openedFromVerification =
+            intent?.data?.scheme == "com.example.rentwise" &&
+                    intent?.data?.host == "login-callback"
+
         setContent {
             RentWiseTheme {
 
                 var currentScreen by remember {
-                    mutableStateOf("welcome")
+                    mutableStateOf(
+                        if (openedFromVerification) "login" else "welcome"
+                    )
                 }
+
                 LaunchedEffect(Unit) {
-                    val connected = SupabaseConnectionTest.testConnection()
+                    val connected =
+                        SupabaseConnectionTest.testConnection()
 
                     if (connected) {
-                        Log.d("RENTWISE_SUPABASE", "RentWise connected to Supabase!")
+                        Log.d(
+                            "RENTWISE_SUPABASE",
+                            "RentWise connected to Supabase!"
+                        )
                     } else {
-                        Log.e("RENTWISE_SUPABASE", "RentWise could not connect to Supabase!")
+                        Log.e(
+                            "RENTWISE_SUPABASE",
+                            "RentWise could not connect to Supabase!"
+                        )
                     }
                 }
 
-                // Handle Android back button
                 BackHandler(
                     enabled = currentScreen != "welcome"
                 ) {
@@ -52,7 +69,6 @@ class MainActivity : ComponentActivity() {
 
                 when (currentScreen) {
 
-                    // WELCOME SCREEN
                     "welcome" -> {
                         WelcomeScreen(
                             onFindHomeClick = {
@@ -64,7 +80,6 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    // REGISTRATION SCREEN
                     "register" -> {
                         RegisterScreen(
                             onRegisterClick = {
@@ -76,7 +91,6 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    // LOGIN SCREEN
                     "login" -> {
                         LoginScreen(
                             onLoginClick = {
@@ -91,7 +105,6 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    // HOME SCREEN
                     "home" -> {
                         PropertyListingsScreen(
                             onTabSelected = { tab ->
@@ -100,7 +113,6 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    // SAVED PROPERTIES
                     "saved" -> {
                         SavedPropertiesScreen(
                             onTabSelected = { tab ->
@@ -109,7 +121,6 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    // MESSAGES
                     "messages" -> {
                         MessagesScreen(
                             onTabSelected = { tab ->
@@ -118,7 +129,6 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    // PROFILE
                     "profile" -> {
                         ProfileScreen(
                             onTabSelected = { tab ->
